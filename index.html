@@ -1540,16 +1540,7 @@ a.dlbar-b{text-decoration:none}
      mexer na lista abaixo; depois de "ate" a tela não abre mais e o botão some. */
   var BN = {
     ate: new Date("2026-11-30T23:59:59-03:00"),
-    cards: [
-      { img:"f/g/bn-lafayette.jpg", nome:"Lafayette",
-        alt:"Lafayette, showroom mobiliado e decorado: 109 m², 2 vagas, 3 suítes e área de lazer, na Rua 252, nº 465, Meia Praia, Itapema/SC. De R$ 2.865.918,00 por R$ 2.500 mil: R$ 750 mil de entrada, 100 parcelas mensais de R$ 10 mil e 8 reforços de R$ 93,75 mil. Correção IPCA + 0,6%." },
-      { img:"f/g/bn-haute-601.jpg", nome:"Haute 601",
-        alt:"Haute 601, pronto, com lazer no rooftop: 97 m², 2 vagas, 1 suíte + 2 demis, na Rua 262, nº 795, Meia Praia, Itapema/SC. De R$ 1.779.000,00 por R$ 1.638 mil: R$ 350 mil de entrada, R$ 700 mil em 100 parcelas mensais e R$ 588 mil em 12 parcelas semestrais. Correção IPCA + 0,6%." },
-      { img:"f/g/bn-2cinco4-702.jpg", nome:"2CINCO4 702",
-        alt:"2CINCO4 702, na planta: 134 m², 2 vagas e área de lazer completa, na Rua 254, nº 703, Meia Praia, Itapema/SC. De R$ 1.795.304,00 por R$ 1.340 mil: R$ 201 mil de entrada (15%), saldo em até 84x e 6 reforços no fluxo. Correção pelo CUB até as chaves." },
-      { img:"f/g/bn-2cinco4-802.jpg", nome:"2CINCO4 802",
-        alt:"2CINCO4 802, na planta: 134 m², 2 vagas e área de lazer completa, na Rua 254, nº 703, Meia Praia, Itapema/SC. De R$ 1.795.304,00 por R$ 1.340 mil: R$ 201 mil de entrada (15%), saldo em até 84x e 6 reforços no fluxo. Correção pelo CUB até as chaves." }
-    ]
+    cards: []
   };
   var bn = document.getElementById("bn"), bnI = 0, bnTimer = null, bnVolta = null, bnRaf = 0;
   function bnAtivo(){ return BN.cards.length > 0 && Date.now() <= BN.ate.getTime(); }
