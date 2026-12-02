@@ -1483,7 +1483,8 @@ a.dlbar-b{text-decoration:none}
 
   /* ---------------- helpers ---------------- */
   function brl(v){ return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
-  function brlK(v){ return "R$ " + Math.round(v/1000).toLocaleString("pt-BR") + " mil"; }
+  // até R$ 999 mil mostra em "mil"; a partir de R$ 1 milhão mostra em "milhão/milhões" (só a exibição, o valor não muda)
+  function brlK(v){ var k = Math.round(v/1000); if (k < 1000) return "R$ " + k.toLocaleString("pt-BR") + " mil"; var m = Math.round(v/1e4)/100; return "R$ " + m.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) + (m < 2 ? " milhão" : " milhões"); }
   // 2CINCO4 tem valor exato na tabela; os demais só têm precisão de milhar
   function preco(d, v){ return d.id==="c254" ? brl(v) : brlK(v); }
   function milhoes(v){ return "R$ " + (v/1e6).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) + " mi"; }
