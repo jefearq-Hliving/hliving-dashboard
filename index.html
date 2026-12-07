@@ -1485,9 +1485,9 @@ a.dlbar-b{text-decoration:none}
   function brl(v){ return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
   // até R$ 999 mil mostra em "mil"; a partir de R$ 1 milhão mostra em "milhão/milhões" (só a exibição, o valor não muda)
   function brlK(v){ var k = Math.round(v/1000); if (k < 1000) return "R$ " + k.toLocaleString("pt-BR") + " mil"; var m = Math.round(v/1e4)/100; return "R$ " + m.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) + (m < 2 ? " milhão" : " milhões"); }
-  // 2CINCO4 tem valor exato na tabela; os demais só têm precisão de milhar
-  function preco(d, v){ return d.id==="c254" ? brl(v) : brlK(v); }
-  function milhoes(v){ return "R$ " + (v/1e6).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) + " mi"; }
+  // valor inteiro, sem abreviação (ex.: R$ 721.000), em todos os empreendimentos
+  function preco(d, v){ return brl(v); }
+  function milhoes(v){ return brl(v); }
   function area(a){ return a.toLocaleString("pt-BR",{maximumFractionDigits:2}) + " m²"; }
   /* imagem para exibir (ou null se não há como mostrar neste ambiente) e link do arquivo no Drive */
   function driveImg(id, w){ return "https://drive.google.com/thumbnail?id=" + id + "&sz=w" + (w||1000); }
