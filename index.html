@@ -807,11 +807,11 @@ a.dlbar-b{text-decoration:none}
       entrega:"dezembro 2028", cub:"CUB NOVEMBRO R$ 3.182,95",
       resumo:"Studios e apartamentos de 30 a 70 m², nove unidades por andar, do 6º ao 18º",
       detalhe:"Nove tipologias na mesma torre: do studio de 30 m² ao dois dormitórios de 70 m². Fases posteriores com valores a definir.",
-      obra:{ total:39, etapas:[
-        {l:"Estrutural", v:70, det:"Fundação 100% · Estrutura 73% · Alvenaria 38%"},
-        {l:"Instalações", v:10, det:"Elétrica 4% · Hidráulica 16%"},
-        {l:"Acab. interno", v:9, det:"Acabamento interno 9%"},
-        {l:"Acab. externo", v:8, det:"Acabamento externo 8%"}
+      obra:{ total:40, etapas:[
+        {l:"Estrutural", v:80, det:"Infraestrutura 89% · Estrutura 88% · Alvenaria 37%"},
+        {l:"Instalações", v:15, det:"Elétrica 10% · Hidrossanitária 19% · Preventivas e GLP 16% · Climatização 21%"},
+        {l:"Acab. interno", v:11, det:"Revestimentos internos 25% · Impermeabilização 1% · Piso e parede 1% · Teto 4% · Pintura 1%"},
+        {l:"Acab. externo", v:16, det:"Fachada 16%"}
       ]},
       tipos:[1,2,3,4,5,6,7,8,9].map(function(t){ return {n:t,area:ATL_AREA[t],spec:ATL_AREA[t]+" m² privativos"}; }),
       units:ATL,
@@ -1679,7 +1679,7 @@ a.dlbar-b{text-decoration:none}
           '<span class="bar"><i style="width:'+e.v+'%"></i></span>'+
           '<b class="num">'+e.v+'%</b></div>';
       }).join("")+'</div>'+
-      '<p class="prog-note">Total da obra <b class="num">'+d.obra.total+'%</b> · medição da engenharia em 21/10/2026</p></div>';
+      '<p class="prog-note">Total da obra <b class="num">'+d.obra.total+'%</b> · medição da engenharia em 09/12/2026</p></div>';
   }
 
   function progBlock(d, s){
