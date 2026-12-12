@@ -570,6 +570,14 @@ a.dlbar-b{text-decoration:none}
 /* ---- Enviar proposta: botao e seletor de unidade ---- */
 .btn-prop{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
 .btn-prop:hover{border-color:var(--accent-ink);color:var(--accent-ink)}
+/* ---- Tabelas em PDF (Canva) e empreendimentos ocultos ---- */
+.btn-pdf{color:var(--accent-ink)}
+.btn-pdf:hover{border-color:var(--accent);color:var(--accent-ink)}
+.thead-dl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.thead-dl .btn{padding:7px 12px;font-size:12px}
+.adm-tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:9px;background:#fef3c7;color:#92400e;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.thead .adm-tag{margin:0 0 8px}
+@media (max-width:560px){ .thead-dl{justify-content:flex-start} }
 .sheet-prop{max-width:560px;margin-top:6vh}
 .prop-top{position:relative;padding:22px 52px 18px 22px;border-bottom:1px solid var(--line)}
 .prop-et{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--accent-ink)}
@@ -785,6 +793,26 @@ a.dlbar-b{text-decoration:none}
     ATL.push({ n:n, t:p, v: ATL_DISP[n] ? ATL_DISP[n]*1000 : null, s: ATL_DISP[n] ? "D" : "F", k:true });
   }
 
+  /* Spiaggia Club Residence: valores da tabela do Canva (página 1 do arquivo "Tabelas", dezembro 2026).
+     Ficam aqui e não vêm do servidor, para o portal mostrar sempre o mesmo que o PDF da tabela.
+     Ao atualizar o Canva, trocar estes valores e o PDF em f/tabelas/ juntos.
+     Andar → valores dos tipos 1 a 10 (0 = sem valor na tabela: não está à venda). */
+  var SPG_AREA = {1:57.16,2:40.19,3:40.22,4:40.19,5:41.83,6:39.75,7:42.31,8:37.19,9:42.04,10:50.63};
+  var SPG_VAL = {
+    20:[1159184.12, 901388.88, 901390.02, 908239.96, 919861.50, 863464.45, 920547.13, 854389.17, 842208.96, 1117790.94],
+    19:[1142053.32, 888067.86, 888068.98, 894817.70, 906267.49, 850703.89, 906942.99, 841762.73, 829762.52, 1101271.87],
+    18:[1125175.69, 874943.71, 874944.81, 881593.79, 892874.37, 838131.91, 893539.89, 829322.88, 817500.02, 1084996.91],
+    17:[0,          862013.51, 862014.59, 868565.31, 879679.19, 825745.73, 880334.87, 817066.88, 805418.74, 1068962.48],
+    16:[0,          849274.39, 849275.46, 855729.37, 866679.00, 813542.59, 867324.99, 804992.00, 793516.00, 1053165.00],
+    12:[0,          819274.39, 819275.46, 0,         0,         783542.59, 837324.99, 774992.00, 0,         0],
+    11:[0,          0,         0,         801679.00, 826679.00, 773542.59, 0,         0,         0,         0]
+  };
+  var SPG = [];
+  for (var spgA=7; spgA<=23; spgA++) for (var spgT=1; spgT<=10; spgT++){
+    var spgV = SPG_VAL[spgA] ? SPG_VAL[spgA][spgT-1] : 0;
+    SPG.push({ n:String(spgA*100+spgT), t:spgT, v: spgV || null, s: spgV ? "D" : "F", k:true });
+  }
+
   function u(n,area,desc,s,v){ return { n:n, area:area, desc:desc, s:s, v:v*1000, k:true }; }
 
   /* foto: deixe a URL da imagem de capa aqui quando tiver (ex.: foto:"capas/2cinco4.jpg") */
@@ -826,6 +854,21 @@ a.dlbar-b{text-decoration:none}
       terceiros:{ sid:"op_1793802019951", cond:"30% de entrada e saldo em 48x",
         units:[ u("904",40.28,"Flat · 1 vaga de garagem","D",993.465), u("1004",40.28,"Flat · 1 vaga de garagem","D",964.613),
                 u("1106",30.03,"Flat · 1 vaga de garagem","D",723.191) ] } },
+
+    /* adm:true → card e tabela ocultos: só aparecem para quem entrou no Admin (nesta aba).
+       Para liberar aos corretores, basta tirar o adm:true. */
+    { id:"spiaggia", adm:true, cat:"lanc", badge:"Pré-lançamento", nome:"Spiaggia Club Residence", foto:null,
+      local:"Av. Governador Celso Ramos, nº 57 — Porto Belo/SC",
+      ri:"Protocolo de incorporação 131.899",
+      entrega:"60 meses após o início da obra",
+      resumo:"Flats de 37 a 42 m² e apartamentos de 2 dormitórios de 50 e 57 m², dez unidades por andar, do 7º ao 23º",
+      detalhe:"Pré-lançamento: as vendas só serão liberadas após o registro imobiliário. Valores da tabela de dezembro de 2026.",
+      tipos:[1,2,3,4,5,6,7,8,9,10].map(function(t){
+        return {n:t, area:SPG_AREA[t], spec:area(SPG_AREA[t])+" · "+(t===1||t===10 ? "2 dormitórios" : "flat")};
+      }),
+      units:SPG,
+      pgto:[{p:"10%",l:"Entrada",v:"no ato"},{p:"10%",l:"Obra",v:"no início da obra"},{p:"10%",l:"Chaves",v:"na entrega"},
+            {p:"40%",l:"100 mensais",v:"saldo"},{p:"30%",l:"8 anuais",v:"reforços"}] },
 
     { id:"altos", cat:"pronto", badge:"Pronto", nome:"Altos da Serra", foto:null,
       local:"Bom Jardim da Serra/SC", entrega:"entrega imediata",
@@ -1518,6 +1561,23 @@ a.dlbar-b{text-decoration:none}
 
   var PIN = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 14.5s5-4.3 5-8a5 5 0 1 0-10 0c0 3.7 5 8 5 8Z" stroke="currentColor" stroke-width="1.35"/><circle cx="8" cy="6.4" r="1.8" stroke="currentColor" stroke-width="1.35"/></svg>';
   var CAL = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.2" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.35"/><path d="M2 6.6h12M5.4 1.8v2.4M10.6 1.8v2.4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>';
+  var PDF_ICO = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v7.6M4.8 6.6 8 9.8l3.2-3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 10.4v1.8a1.4 1.4 0 0 0 1.4 1.4h8a1.4 1.4 0 0 0 1.4-1.4v-1.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>';
+
+  /* ---------------- tabelas em PDF (arquivo "Tabelas" do Canva) ----------------
+     Uma página do Canva por arquivo, em f/tabelas/. Ao atualizar o Canva: exportar de novo em PDF,
+     trocar o arquivo com o mesmo nome e mudar PDF_V (para o navegador não usar o PDF antigo). */
+  var PDF_V = "2026-12";
+  var PDFS = {
+    c254:     [{ arq:"2cinco4-edition.pdf", rot:"Baixar tabela", nome:"Tabela 2CINCO4 Edition - dezembro 2026.pdf" }],
+    atl:      [{ arq:"atlantia-ocean-view.pdf", rot:"Baixar tabela", nome:"Tabela Atlantia Ocean View - dezembro 2026.pdf" }],
+    spiaggia: [{ arq:"spiaggia-club-residence.pdf", rot:"Baixar tabela", nome:"Tabela Spiaggia Club Residence - dezembro 2026.pdf" }]
+  };
+  function btnsPdf(d){
+    return (PDFS[d.id] || []).map(function(p){
+      return '<a class="btn btn-pdf" href="f/tabelas/'+p.arq+'?v='+PDF_V+'" download="'+esc(p.nome)+'" title="Baixar '+esc(p.nome)+'">'+PDF_ICO+esc(p.rot)+'</a>';
+    }).join("");
+  }
+  var ADM_TAG = '<span class="adm-tag">Oculto · só o Admin vê</span>';
   var CAM = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="1.6" y="4.4" width="12.8" height="9.2" rx="1.6" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="9" r="2.4" stroke="currentColor" stroke-width="1.4"/><path d="M5.6 4.4 6.6 2.6h2.8l1 1.8" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   var BARS = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 13V7M6 13V3M10 13V9M14 13V5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   var HELM = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M1.6 11.4h12.8M3.2 11.4V8.6a4.8 4.8 0 0 1 9.6 0v2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M6.6 4.2V2.9a.9.9 0 0 1 .9-.9h1a.9.9 0 0 1 .9.9v1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M1.2 11.4h13.6a.6.6 0 0 1 .6.6v1a.6.6 0 0 1-.6.6H1.2a.6.6 0 0 1-.6-.6v-1a.6.6 0 0 1 .6-.6Z" stroke="currentColor" stroke-width="1.4"/></svg>';
@@ -1747,7 +1807,7 @@ a.dlbar-b{text-decoration:none}
     return '<article class="emp">'+
       '<div class="cover'+(n?' tem-midia':'')+'"'+(n?' role="button" tabindex="0" data-abrir="'+d.id+'" aria-label="Abrir material de '+esc(d.nome)+'"':'')+'>'+ capa + selo +
         (n ? '<span class="lupa">'+GALERIA+n+' arquivos</span>' : '')+
-        '<div class="cover-txt"><h3>'+esc(d.nome)+'</h3>'+
+        '<div class="cover-txt">'+(d.adm ? ADM_TAG : '')+'<h3>'+esc(d.nome)+'</h3>'+
         '<p>'+PIN+'<span>'+esc(d.local)+'</span></p>'+
         (riCapa(d) ? '<p class="cover-ri">'+esc(riCapa(d))+'</p>' : '')+'</div>'+
       '</div>'+
@@ -1764,6 +1824,7 @@ a.dlbar-b{text-decoration:none}
         '<button class="btn btn-main" data-goto="'+d.id+'">'+
           '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.4" stroke="currentColor" stroke-width="1.35"/><path d="M1.8 6.2h12.4M6.4 6.2v7" stroke="currentColor" stroke-width="1.35"/></svg>'+
           'Ver tabela completa</button>'+
+        btnsPdf(d)+
         btnProposta(d)+
         (n ? '<button class="btn btn-doc" data-abrir="'+d.id+'">'+GALERIA+'Fotos e documentos</button>' : '')+
         '<a class="btn" href="'+esc(mapa)+'" target="_blank" rel="noopener">'+PIN+'Ver no mapa</a>'+
@@ -1772,8 +1833,19 @@ a.dlbar-b{text-decoration:none}
     '</article>';
   }
 
+  /* Empreendimentos ocultos (adm:true, hoje o Spiaggia): só aparecem com o Admin aberto nesta aba.
+     Lê direto o que o login do Admin grava (hliving_admin_em e os tokens) e vale as mesmas 11h. */
+  function admVe(){
+    try {
+      var em = +sessionStorage.getItem("hliving_admin_em") || 0;
+      if (!em || Date.now() - em > 11 * 60 * 60 * 1000) return false;
+      return !!(sessionStorage.getItem("hliving_token") || sessionStorage.getItem("hliving_portal_token"));
+    } catch(e){ return false; }
+  }
+  function noAr(){ var adm = admVe(); return DEVS.filter(function(d){ return !d.adm || adm; }); }
+
   var filtro = "todos";
-  function visiveis(){ return DEVS.filter(function(d){ return filtro==="todos" || d.cat===filtro; }); }
+  function visiveis(){ return noAr().filter(function(d){ return filtro==="todos" || d.cat===filtro; }); }
   function renderCards(){
     var vs = visiveis();
     document.getElementById("cards").innerHTML = vs.map(cardHTML).join("");
@@ -1787,10 +1859,16 @@ a.dlbar-b{text-decoration:none}
     var pt = document.querySelector(".meta .dot");
     if (pt) pt.style.background = FONTE.vivo ? "var(--ok)" : "var(--wait)";
   }
-  document.getElementById("filters").innerHTML = bnChip() + CATS.map(function(c){
-    var n = c.k==="todos" ? DEVS.length : DEVS.filter(function(d){ return d.cat===c.k; }).length;
-    return '<button class="chip" data-cat="'+c.k+'" aria-pressed="'+(c.k==="todos")+'">'+c.l+'<em class="num">'+n+'</em></button>';
-  }).join("");
+  function pintaFiltros(){
+    var lista = noAr();
+    document.getElementById("filters").innerHTML = bnChip() + CATS.map(function(c){
+      var n = c.k==="todos" ? lista.length : lista.filter(function(d){ return d.cat===c.k; }).length;
+      return '<button class="chip" data-cat="'+c.k+'" aria-pressed="'+(c.k===filtro)+'">'+c.l+'<em class="num">'+n+'</em></button>';
+    }).join("");
+  }
+  pintaFiltros();
+  /* entrou ou saiu do Admin: mostra ou esconde os ocultos */
+  function pintaAdm(){ pintaFiltros(); renderCards(); renderTabelas(); }
   document.getElementById("filters").addEventListener("click", function(e){
     var b = e.target.closest("[data-cat]"); if(!b) return;
     filtro = b.dataset.cat;
@@ -1849,13 +1927,14 @@ a.dlbar-b{text-decoration:none}
 
     return '<div class="tcard">'+
       '<div class="thead">'+
-        '<div><h2>'+esc(d.nome)+'</h2>'+
+        '<div>'+(d.adm ? ADM_TAG : '')+'<h2>'+esc(d.nome)+'</h2>'+
         '<p class="sub">'+PIN+'<span>'+esc(d.local)+'</span></p>'+
         (d.ri ? '<p class="ri">'+esc(d.ri)+'</p>' : '')+
         (d.cub ? '<p class="ri">'+esc(d.cub)+'</p>' : '')+'</div>'+
         '<div class="thead-r"><p class="e">Entrega: <b>'+esc(d.entrega)+'</b></p>'+
         '<p class="d num">'+s.D+' de '+s.total+' '+(s.total===1?"disponível":"disponíveis")+'</p>'+
-        '<p class="p num"><small>a partir de </small>'+val+'</p></div>'+
+        '<p class="p num"><small>a partir de </small>'+val+'</p>'+
+        (PDFS[d.id] ? '<div class="thead-dl">'+btnsPdf(d)+'</div>' : '')+'</div>'+
       '</div>'+ corpo + pgto + terceirosHTML(d) +
     '</div>';
   }
@@ -1884,10 +1963,12 @@ a.dlbar-b{text-decoration:none}
 
   var atual = DEVS[0].id;
   function renderTabelas(){
-    document.getElementById("tnav").innerHTML = DEVS.map(function(d){
+    var lista = noAr();
+    if (!lista.some(function(x){ return x.id===atual; })) atual = lista[0].id;
+    document.getElementById("tnav").innerHTML = lista.map(function(d){
       return '<button class="chip" data-dev="'+d.id+'" aria-pressed="'+(d.id===atual)+'">'+esc(d.nome)+'</button>';
     }).join("");
-    var d = DEVS.filter(function(x){ return x.id===atual; })[0];
+    var d = lista.filter(function(x){ return x.id===atual; })[0];
     document.getElementById("tabelas").innerHTML = tabelaHTML(d);
   }
   document.getElementById("tnav").addEventListener("click", function(e){
@@ -2037,6 +2118,7 @@ a.dlbar-b{text-decoration:none}
           '<button class="btn btn-main" data-goto="'+d.id+'" data-fechar>'+
           '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.4" stroke="currentColor" stroke-width="1.35"/><path d="M1.8 6.2h12.4M6.4 6.2v7" stroke="currentColor" stroke-width="1.35"/></svg>'+
           'Ver tabela completa</button>'+
+        btnsPdf(d)+
         btnProposta(d)+
         '</div>'+
       '</div>';
@@ -3398,7 +3480,7 @@ a.dlbar-b{text-decoration:none}
         e.preventDefault(); tbSalvou = false; edView = "tabelas"; edPinta(); return;
       }
       if (k === "fechar") edFechar();
-      else if (k === "sair"){ sair(); edSujo = false; edFechar(); }
+      else if (k === "sair"){ sair(); edSujo = false; edFechar(); pintaAdm(); }
       else if (k === "editar"){
         if (token()) edEntrarFormulario();
         else { edMsg = "Entre de novo para editar textos, capas e fotos."; edVoltar = "form"; edView = "login"; edPinta(); }
@@ -3458,6 +3540,7 @@ a.dlbar-b{text-decoration:none}
       edOcupado(false);
       if (!r.ok){ edMsg = r.msg; edPinta(); return; }
       edMsg = "";
+      pintaAdm();                                  // os empreendimentos ocultos aparecem para o Admin
       if (edVoltar === "form" && token()){ edVoltar = ""; edEntrarFormulario(); return; }   // volta para a edição
       edVoltar = ""; edView = "menu"; edPinta();
     });
