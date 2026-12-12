@@ -578,6 +578,32 @@ a.dlbar-b{text-decoration:none}
 .adm-tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:9px;background:#fef3c7;color:#92400e;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .thead .adm-tag{margin:0 0 8px}
 @media (max-width:560px){ .thead-dl{justify-content:flex-start} }
+/* ---- Busca (lupa): empreendimento ou unidade ---- */
+.filtros-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.filtros-linha .filters{margin:0}
+.busca{margin-left:auto;display:flex;align-items:center;gap:8px;height:36px;min-width:280px;padding:0 6px 0 13px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink-3);cursor:text;transition:.16s}
+.busca:hover{border-color:var(--line-2)}
+.busca:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);color:var(--accent-ink)}
+.busca input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink)}
+.busca input::placeholder{color:var(--ink-3)}
+.busca input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.busca-x{flex:none;display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--card-2);color:var(--ink-2);cursor:pointer}
+.busca-x:hover{background:var(--line);color:var(--ink)}
+.busca-res{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.busca-res h4{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.busca-res h4 em{font-style:normal;letter-spacing:0}
+.bu-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.bu{display:flex;align-items:center;gap:12px;min-width:0;padding:11px 16px;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .14s}
+.bu:hover{background:var(--card-2)}
+.bu-i{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bu-n{font-size:14px;font-weight:800}
+.bu-d{font-size:11.5px;line-height:1.35;color:var(--ink-3)}
+.bu-v{margin-left:auto;flex:none;font-size:12.5px;font-weight:700;white-space:nowrap}
+.bu-v.s-disp{color:var(--ink)}
+.busca-vazio{padding:14px 16px;font-size:13px;color:var(--ink-2)}
+.u.achada,.ucard.achada{position:relative;z-index:1;background:var(--accent-soft)!important;box-shadow:inset 0 0 0 2px var(--accent);animation:achada 1s ease 3}
+@keyframes achada{50%{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px var(--accent-soft)}}
+@media (max-width:620px){ .busca{margin-left:0;flex:1 1 100%;min-width:0} }
 .sheet-prop{max-width:560px;margin-top:6vh}
 .prop-top{position:relative;padding:22px 52px 18px 22px;border-bottom:1px solid var(--line)}
 .prop-et{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--accent-ink)}
@@ -722,8 +748,16 @@ a.dlbar-b{text-decoration:none}
   </div>
 
   <section id="view-portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
-    <div class="filters" id="filters" role="group" aria-label="Filtrar por categoria"></div>
+    <div class="filtros-linha">
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por categoria"></div>
+      <label class="busca" for="busca">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3.6 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="busca" type="search" placeholder="Buscar empreendimento ou unidade" autocomplete="off" enterkeyhint="search" aria-label="Buscar empreendimento ou unidade">
+        <button type="button" class="busca-x" id="busca-x" hidden aria-label="Limpar busca"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </label>
+    </div>
     <p class="meta"><span class="dot"></span> <span id="resumo-geral"></span></p>
+    <div class="busca-res" id="busca-res" hidden aria-live="polite"></div>
     <div class="grid" id="cards"></div>
   </section>
 
@@ -1872,16 +1906,83 @@ a.dlbar-b{text-decoration:none}
   }
   function noAr(){ var adm = admVe(); return DEVS.filter(function(d){ return !d.adm || adm; }); }
 
+  /* ---------------- busca (lupa) ----------------
+     Acha empreendimento (nome, endereço, descrição) e unidade (pelo começo do número). Palavras com número
+     procuram unidade; as outras, empreendimento: "atlantia 1104" acha a 1104 do Atlantia. Só procura no
+     que a pessoa pode ver: os ocultos (adm:true) só entram com o Admin. */
+  var busca = "";
+  function semAcento(s){ return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function termos(){
+    var t = semAcento(busca).split(/\s+/).filter(Boolean);
+    return { txt: t.filter(function(w){ return !/\d/.test(w); }),
+             num: t.filter(function(w){ return /\d/.test(w); }).join("").replace(/[^a-z0-9]/g, "") };
+  }
+  function devCasa(d, txt){
+    var s = semAcento([d.nome, d.local, d.resumo, d.badge, d.entrega].join(" "));
+    return txt.every(function(w){ return s.indexOf(w) !== -1; });
+  }
+  function uniCasa(n, num){ return semAcento(n).replace(/[^a-z0-9]/g, "").indexOf(num) === 0; }
+  function achadosDe(d, t){
+    if (!t.num || (t.txt.length && !devCasa(d, t.txt))) return [];
+    var out = [];
+    d.units.slice().sort(ordemUni).forEach(function(x){ if (uniCasa(x.n, t.num)) out.push({ d:d, x:x, ter:false }); });
+    if (d.terceiros) d.terceiros.units.slice().sort(ordemUni).forEach(function(x){ if (uniCasa(x.n, t.num)) out.push({ d:d, x:x, ter:true }); });
+    return out;
+  }
+  function buHTML(o){
+    var d = o.d, x = o.x, st = ST[x.s] || ST.F, info = [];
+    if (o.ter) info.push("unidade de terceiros");
+    var tp = x.t && d.tipos ? d.tipos.filter(function(t){ return t.n === x.t; })[0] : null;
+    if (tp) info.push("Tipo " + x.t + (tp.area ? " · " + area(tp.area) : ""));
+    else if (x.area) info.push(area(x.area));
+    return '<button type="button" class="bu" data-bu="' + esc(d.id) + '|' + (o.ter ? 't:' : '') + esc(x.n) + '">' +
+      '<span class="bu-i"><b class="bu-n num">' + esc(x.n) + '</b><span class="bu-d">' + esc(d.nome) + (info.length ? ' · ' + esc(info.join(" · ")) : '') + '</span></span>' +
+      '<span class="bu-v num s-' + st.k + '">' + (x.s === "D" && x.v ? preco(d, x.v) : st.l) + '</span></button>';
+  }
+  /* lista das unidades achadas, acima dos cards */
+  function pintaBusca(vs){
+    var box = document.getElementById("busca-res");
+    if (!busca.trim()){ box.hidden = true; box.innerHTML = ""; return; }
+    var t = termos(), us = [];
+    vs.forEach(function(d){ us = us.concat(achadosDe(d, t)); });
+    var html = "";
+    if (us.length){
+      html = '<h4><span>Unidades encontradas</span><em class="num">' + us.length + '</em></h4>' +
+        '<div class="bu-lista">' + us.slice(0, 60).map(buHTML).join("") + '</div>' +
+        (us.length > 60 ? '<p class="busca-vazio">Mostrando 60 de ' + us.length + '. Digite mais números para filtrar.</p>' : '');
+    } else if (!vs.length){
+      html = '<p class="busca-vazio">Nada encontrado para “' + esc(busca.trim()) + '”. Tente o nome do empreendimento ou o número da unidade.</p>';
+    }
+    box.innerHTML = html; box.hidden = !html;
+  }
+  /* abre a Tabela de Vendas do empreendimento com a unidade em destaque */
+  function irUnidade(id, un){
+    atual = id; renderTabelas(); show("tabelas");
+    var el = document.querySelector('#tabelas [data-un="' + String(un).replace(/["\\]/g, "") + '"]');
+    if (!el){ window.scrollTo({ top:0, behavior:"smooth" }); return; }
+    el.classList.add("achada");
+    setTimeout(function(){ el.scrollIntoView({ block:"center", inline:"center", behavior:"smooth" }); }, 60);
+    setTimeout(function(){ el.classList.remove("achada"); }, 4500);
+  }
+
   var filtro = "todos";
-  function visiveis(){ return noAr().filter(function(d){ return filtro==="todos" || d.cat===filtro; }); }
+  function visiveis(){
+    var t = busca.trim() ? termos() : null;
+    return noAr().filter(function(d){
+      if (!(filtro==="todos" || d.cat===filtro)) return false;
+      if (!t) return true;
+      return t.num ? achadosDe(d, t).length > 0 : devCasa(d, t.txt);
+    });
+  }
   function renderCards(){
     var vs = visiveis();
     document.getElementById("cards").innerHTML = vs.map(cardHTML).join("");
+    pintaBusca(vs);
     var ag = vs.reduce(function(a,d){ var s=stats(d); a.t+=s.total; a.d+=s.D; a.v+=s.vgv;
       if (d.terceiros){ var st=stats(d.terceiros); a.t+=st.total; a.d+=st.D; a.v+=st.vgv; }   // terceiros entram na conta geral
       return a; }, {t:0,d:0,v:0});
     document.getElementById("resumo-geral").innerHTML =
-      '<b>'+vs.length+'</b> empreendimentos · <b>'+ag.d+'</b> de '+ag.t+' unidades disponíveis · '+
+      '<b>'+vs.length+'</b> '+(vs.length===1?'empreendimento':'empreendimentos')+' · <b>'+ag.d+'</b> de '+ag.t+' unidades disponíveis · '+
       '<b>'+milhoes(ag.v)+'</b> em VGV disponível · ' +
       (FONTE.vivo ? 'sincronizado em ' + FONTE.quando : 'cópia de ' + FONTE.quando + ' (servidor não respondeu)');
     var pt = document.querySelector(".meta .dot");
@@ -1903,6 +2004,27 @@ a.dlbar-b{text-decoration:none}
     [].forEach.call(this.querySelectorAll(".chip"), function(c){ c.setAttribute("aria-pressed", c===b); });
     renderCards();
   });
+  /* lupa: filtra enquanto digita; Enter com uma unidade só vai direto para ela; Esc limpa */
+  (function(){
+    var el = document.getElementById("busca"), x = document.getElementById("busca-x"), tm = null;
+    function aplica(){ busca = el.value; x.hidden = !busca; renderCards(); }
+    function limpa(){ el.value = ""; aplica(); }
+    el.addEventListener("input", function(){ clearTimeout(tm); tm = setTimeout(aplica, 120); });
+    el.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && el.value){ e.preventDefault(); limpa(); return; }
+      if (e.key !== "Enter") return;
+      e.preventDefault(); clearTimeout(tm); aplica();
+      var bs = document.querySelectorAll("#busca-res [data-bu]");
+      if (bs.length === 1) bs[0].click();
+      el.blur();
+    });
+    x.addEventListener("click", function(){ limpa(); el.focus(); });
+    document.getElementById("busca-res").addEventListener("click", function(e){
+      var b = e.target.closest("[data-bu]"); if (!b) return;
+      var v = b.getAttribute("data-bu"), i = v.indexOf("|");
+      irUnidade(v.slice(0, i), v.slice(i + 1));
+    });
+  })();
   renderCards();
   /* Black November: abre sozinha na primeira visita de cada aba; depois, pelo botão antes do "Todos" */
   (function(){
@@ -1934,10 +2056,10 @@ a.dlbar-b{text-decoration:none}
               var dentro = '<span class="u-n num">'+x.n+'</span>'+
                 '<span class="u-v num">'+preco(d, x.v)+'</span>';
               return href
-                ? '<a class="u free" href="'+href+'" title="Gerar proposta da unidade '+esc(x.n)+'">'+dentro+'<span class="u-go">\u203A</span></a>'
-                : '<div class="u free">'+dentro+'</div>';
+                ? '<a class="u free" data-un="'+esc(x.n)+'" href="'+href+'" title="Gerar proposta da unidade '+esc(x.n)+'">'+dentro+'<span class="u-go">\u203A</span></a>'
+                : '<div class="u free" data-un="'+esc(x.n)+'">'+dentro+'</div>';
             }
-            return '<div class="u taken"><span class="u-n num">'+x.n+'</span>'+
+            return '<div class="u taken" data-un="'+esc(x.n)+'"><span class="u-n num">'+x.n+'</span>'+
               '<span class="u-s s-'+ST[x.s].k+'">'+ST[x.s].s+'</span></div>';
           }).join("")+
         '</div>';
@@ -1945,7 +2067,7 @@ a.dlbar-b{text-decoration:none}
       corpo = '<div class="tscroll"><div class="tipos" style="grid-template-columns:repeat('+d.tipos.length+',minmax(156px,1fr))">'+cols+'</div></div>';
     } else {
       corpo = '<div class="ulist">'+ d.units.map(function(x){
-        return ucardHTML(d, x, x.s==="D" ? linkProposta(d, x.n) : "");
+        return ucardHTML(d, x, x.s==="D" ? linkProposta(d, x.n) : "", x.n);
       }).join("") + '</div>';
     }
 
@@ -1966,14 +2088,15 @@ a.dlbar-b{text-decoration:none}
       '</div>'+ corpo + pgto + terceirosHTML(d) +
     '</div>';
   }
-  function ucardHTML(d, x, href){
+  function ucardHTML(d, x, href, un){
+    var dun = un ? ' data-un="'+esc(un)+'"' : '';
     var dentroC = '<div class="ucard-top"><b>Unidade '+esc(x.n)+'</b><span class="v num">'+preco(d, x.v)+'</span></div>'+
       (x.area ? '<p class="m num">'+area(x.area)+(d.id !== "altos" && !/privativ/i.test(x.desc||"") ? ' privativos' : '')+'</p>' : '')+
       '<p class="d">'+esc(x.desc)+'</p>'+
       '<span class="pill p-'+ST[x.s].k+'">'+ST[x.s].l+'</span>';
     return href
-      ? '<a class="ucard" href="'+href+'" title="Gerar proposta da unidade '+esc(x.n)+'">'+dentroC+'<span class="ucard-go">Gerar proposta \u203A</span></a>'
-      : '<div class="ucard">'+dentroC+'</div>';
+      ? '<a class="ucard"'+dun+' href="'+href+'" title="Gerar proposta da unidade '+esc(x.n)+'">'+dentroC+'<span class="ucard-go">Gerar proposta \u203A</span></a>'
+      : '<div class="ucard"'+dun+'>'+dentroC+'</div>';
   }
   /* Campo "Unidades de terceiros": revenda dos proprietários dentro do mesmo empreendimento, com
      condição própria. Cada unidade abre a proposta da oportunidade, com a condição dela. */
@@ -1985,7 +2108,7 @@ a.dlbar-b{text-decoration:none}
         '<p>Revenda dos proprietários, com condição própria, diferente da tabela da construtora: '+esc(t.cond)+'.</p></div>'+
         '<div class="thead-r"><p class="d num">'+st.D+' de '+st.total+' '+(st.total===1?"disponível":"disponíveis")+'</p>'+
         (st.min ? '<p class="p num"><small>a partir de </small>'+preco(d, st.min)+'</p>' : '')+'</div></div>'+
-      '<div class="ulist">'+ us.map(function(x){ return ucardHTML(d, x, x.s==="D" ? linkTerceiro(d, x.n) : ""); }).join("") +'</div>'+
+      '<div class="ulist">'+ us.map(function(x){ return ucardHTML(d, x, x.s==="D" ? linkTerceiro(d, x.n) : "", "t:"+x.n); }).join("") +'</div>'+
     '</div>';
   }
 
