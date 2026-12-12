@@ -843,9 +843,9 @@ a.dlbar-b{text-decoration:none}
       ]},
       tipos:[1,2,3,4,5,6,7,8,9].map(function(t){ return {n:t,area:ATL_AREA[t],spec:ATL_AREA[t]+" m² privativos"}; }),
       units:ATL,
-      /* condição do Admin (06/11/2026, decisão da Marketing); com o servidor no ar, vem de lá */
-      pgto:[{p:"10%",l:"Entrada",v:"nos atos"},{p:"10%",l:"Obra",v:"durante a obra"},{p:"10%",l:"Chaves",v:"na entrega"},
-            {p:"40%",l:"60 mensais",v:"durante a obra"},{p:"30%",l:"5 anuais",v:"balões"}],
+      /* condição do Admin (12/12/2026, sem parcela de obra); com o servidor no ar, vem de lá */
+      pgto:[{p:"30%",l:"Entrada",v:"no ato"},{p:"10%",l:"Chaves",v:"Dez/2028"},
+            {p:"30%",l:"60 mensais",v:"durante a obra"},{p:"30%",l:"5 anuais",v:"balões"}],
       /* Unidades de terceiros: flats revendidos pelos proprietários no mesmo prédio. No Admin elas
          continuam sendo a oportunidade "Atlântia Ocean View (terceiros)" (op_1793802019951): é lá que
          se editam preço, status e condição, e a proposta delas abre com essa condição, não com a da
@@ -1292,7 +1292,7 @@ a.dlbar-b{text-decoration:none}
   }
   var PG_COPIA = {
     c254:      ["lanc", { pctEntrada:10, venEntrada:"Atos", pctObra:10, venObra:"mar./2027", pctChave:10, venChave:"mar./2031", pctMensal:40, qtMensal:84, pctAnual:30, qtAnual:6 }],
-    atl:       ["lanc", { pctEntrada:10, venEntrada:"Atos", pctObra:10, venObra:"", pctChave:10, venChave:"", pctMensal:40, qtMensal:60, pctAnual:30, qtAnual:5 }],
+    atl:       ["lanc", { pctEntrada:30, venEntrada:"No ato", pctObra:0, venObra:"", pctChave:10, venChave:"Dez/2028", pctMensal:30, qtMensal:60, pctAnual:30, qtAnual:5 }],
     altos:     ["pronto", { tipo:"pct", pctEntrada:30, venEntrada:"Atos", qtMensal:60, reajuste:"CUB/SC -1,05%" }],
     flats:     ["pronto", { tipo:"fixo", entrada:350000, chave:0, qtMensal:48, qtAnual:6, reajuste:"CUB/SC -1,05%" }],
     duetto:    ["pronto", { tipo:"pct", pctEntrada:30, venEntrada:"Atos", qtMensal:48, reajuste:"CUB/SC" }],
@@ -1330,6 +1330,9 @@ a.dlbar-b{text-decoration:none}
   var FIXOS = { atl: { "804": 981423 } };   // nov/2026; desde 04/11 a 804 tambem esta no servidor, isto so vale se ela voltar a "fase"
   /* Unidades que o servidor ainda lista, mas que não entram no portal. */
   var OCULTAR = { haute: ["701"] };
+  /* Empreendimentos sem parcela de obra, mesmo que o Admin tenha uma. O Atlantia não tem 10% na obra
+     (comercial, 12/12/2026): o Admin ainda tinha "Obra 10%", e a condição somava 110% na tela e na proposta. */
+  var SEM_OBRA = { atl:true };
 
   /* Portal do Corretor: cada unidade disponível abre a proposta dela lá.
      DE_PARA vai do id do servidor para o nosso; o link precisa do caminho inverso. */
@@ -1453,6 +1456,7 @@ a.dlbar-b{text-decoration:none}
         aplicaUnidades(d, x.unidades, !d.tipos);
         // condição de pagamento do Admin: é com ela que a proposta é feita (e a tabela do lançamento a mostra)
         var pl = planoDe(par[0], x.pgto);
+        if (pl && SEM_OBRA[meu]){ pl.pO = 0; pl.venO = ""; }
         if (pl){ d.plano = pl; d.planoFonte = par[0]; if (pl.k === "pct" && d.id !== "c254") d.pgto = pgtoTela(pl); }
       });
     });
