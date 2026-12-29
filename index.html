@@ -830,7 +830,7 @@ a.dlbar-b{text-decoration:none}
   /* Spiaggia Club Residence: valores da tabela do Canva (página 1 do arquivo "Tabelas", dezembro 2026).
      Ficam aqui e não vêm do servidor, para o portal mostrar sempre o mesmo que o PDF da tabela.
      Ao atualizar o Canva, trocar estes valores e o PDF em f/tabelas/ juntos.
-     Andar → valores dos tipos 1 a 10 (0 = sem valor na tabela: não está à venda). */
+     Andar → valores dos tipos 1 a 10 (0 = sem valor na tabela: vendida do 7º ao 12º andar, fase posterior acima). */
   var SPG_AREA = {1:57.16,2:40.19,3:40.22,4:40.19,5:41.83,6:39.75,7:42.31,8:37.19,9:42.04,10:50.63};
   var SPG_VAL = {
     20:[1159184.12, 901388.88, 901390.02, 908239.96, 919861.50, 863464.45, 920547.13, 854389.17, 842208.96, 1117790.94],
@@ -838,13 +838,13 @@ a.dlbar-b{text-decoration:none}
     18:[1125175.69, 874943.71, 874944.81, 881593.79, 892874.37, 838131.91, 893539.89, 829322.88, 817500.02, 1084996.91],
     17:[0,          862013.51, 862014.59, 868565.31, 879679.19, 825745.73, 880334.87, 817066.88, 805418.74, 1068962.48],
     16:[0,          849274.39, 849275.46, 855729.37, 866679.00, 813542.59, 867324.99, 804992.00, 793516.00, 1053165.00],
-    12:[0,          819274.39, 819275.46, 0,         0,         783542.59, 837324.99, 774992.00, 0,         0],
-    11:[0,          0,         0,         801679.00, 826679.00, 773542.59, 0,         0,         0,         0]
+    12:[0,          819274.39, 819275.46, 0,         0,         783542.59, 0,         774992.00, 0,         0],
+    11:[0,          0,         0,         0,         826679.00, 773542.59, 0,         0,         0,         0]
   };
   var SPG = [];
   for (var spgA=7; spgA<=23; spgA++) for (var spgT=1; spgT<=10; spgT++){
     var spgV = SPG_VAL[spgA] ? SPG_VAL[spgA][spgT-1] : 0;
-    SPG.push({ n:String(spgA*100+spgT), t:spgT, v: spgV || null, s: spgV ? "D" : "F", k:true });
+    SPG.push({ n:String(spgA*100+spgT), t:spgT, v: spgV || null, s: spgV ? "D" : (spgA <= 12 ? "V" : "F"), k:true });
   }
 
   function u(n,area,desc,s,v){ return { n:n, area:area, desc:desc, s:s, v:v*1000, k:true }; }
