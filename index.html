@@ -830,7 +830,7 @@ a.dlbar-b{text-decoration:none}
   /* Spiaggia Club Residence: valores da tabela do Canva (página 1 do arquivo "Tabelas", dezembro 2026).
      Ficam aqui e não vêm do servidor, para o portal mostrar sempre o mesmo que o PDF da tabela.
      Ao atualizar o Canva, trocar estes valores e o PDF em f/tabelas/ juntos.
-     Andar → valores dos tipos 1 a 10 (0 = sem valor na tabela: vendida do 7º ao 12º andar, fase posterior acima). */
+     Andar → valores dos tipos 1 a 10 (0 = sem valor na tabela: vendida do 7º ao 12º andar, reservada acima). */
   var SPG_AREA = {1:57.16,2:40.19,3:40.22,4:40.19,5:41.83,6:39.75,7:42.31,8:37.19,9:42.04,10:50.63};
   var SPG_VAL = {
     20:[1159184.12, 901388.88, 901390.02, 908239.96, 919861.50, 863464.45, 920547.13, 854389.17, 842208.96, 1117790.94],
@@ -844,7 +844,7 @@ a.dlbar-b{text-decoration:none}
   var SPG = [];
   for (var spgA=7; spgA<=23; spgA++) for (var spgT=1; spgT<=10; spgT++){
     var spgV = SPG_VAL[spgA] ? SPG_VAL[spgA][spgT-1] : 0;
-    SPG.push({ n:String(spgA*100+spgT), t:spgT, v: spgV || null, s: spgV ? "D" : (spgA <= 12 ? "V" : "F"), k:true });
+    SPG.push({ n:String(spgA*100+spgT), t:spgT, v: spgV || null, s: spgV ? "D" : (spgA <= 12 ? "V" : "R"), k:true });
   }
 
   function u(n,area,desc,s,v){ return { n:n, area:area, desc:desc, s:s, v:v*1000, k:true }; }
